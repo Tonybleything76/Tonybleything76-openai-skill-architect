@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenAI Skill Architect</title>
+  <style>
+    :root {
+      --ink: #163042;
+      --ink-soft: #4c6474;
+      --paper: #f6f0e7;
+      --panel: rgba(255, 255, 255, 0.84);
+      --line: rgba(22, 48, 66, 0.14);
+      --accent: #0d8d80;
+      --accent-soft: #d8f1ec;
+      --warm: #bc6a3c;
+      --shadow: 0 22px 60px rgba(18, 33, 45, 0.14);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Georgia", "Times New Roman", serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(13, 141, 128, 0.18), transparent 28%),
+        radial-gradient(circle at 82% 12%, rgba(188, 106, 60, 0.14), transparent 22%),
+        linear-gradient(145deg, #efe7da, var(--paper));
+    }
+
+    .shell {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr);
+      gap: 24px;
+      padding: 24px;
+    }
+
+    .sidebar,
+    .workspace {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(14px);
+    }
+
+    .sidebar {
+      padding: 28px 24px;
+      position: sticky;
+      top: 24px;
+      align-self: start;
+    }
+
+    .eyebrow {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      font-size: 11px;
+      color: var(--ink-soft);
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(2rem, 3vw, 3rem);
+      line-height: 0.95;
+    }
+
+    .lede {
+      margin: 0 0 24px;
+      color: var(--ink-soft);
+      font-size: 0.98rem;
+      line-height: 1.55;
+    }
+
+    .phase-list {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0;
+    }
+
+    .phase {
+      padding: 14px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .phase strong {
+      display: block;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.9rem;
+      margin-bottom: 4px;
+    }
+
+    .phase span {
+      color: var(--ink-soft);
+      font-size: 0.9rem;
+      line-height: 1.45;
+    }
+
+    .kpi {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .metric {
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(13, 141, 128, 0.08), rgba(255, 255, 255, 0.66));
+      border: 1px solid rgba(13, 141, 128, 0.12);
+    }
+
+    .metric small {
+      display: block;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-size: 0.7rem;
+      margin-bottom: 6px;
+    }
+
+    .metric strong {
+      font-size: 1.4rem;
+    }
+
+    .workspace {
+      padding: 28px;
+      display: grid;
+      gap: 24px;
+    }
+
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      gap: 24px;
+      align-items: flex-start;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .hero h2 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 66ch;
+      color: var(--ink-soft);
+      line-height: 1.6;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      background: var(--ink);
+      color: #fff;
+      box-shadow: 0 12px 24px rgba(22, 48, 66, 0.24);
+    }
+
+    .secondary {
+      background: #fff;
+      color: var(--ink);
+      border: 1px solid var(--line);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .card {
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.82);
+    }
+
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.25rem;
+    }
+
+    .card p,
+    .card li,
+    .card label {
+      color: var(--ink-soft);
+      line-height: 1.55;
+    }
+
+    .field-grid {
+      display: grid;
+      gap: 14px;
+      margin-top: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    label {
+      display: block;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      color: var(--ink);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: rgba(255, 255, 255, 0.94);
+      padding: 14px 16px;
+      color: var(--ink);
+      font: inherit;
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .score {
+      padding: 14px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, rgba(13, 141, 128, 0.06), rgba(255, 255, 255, 0.8));
+      border: 1px solid rgba(13, 141, 128, 0.16);
+    }
+
+    .score strong {
+      display: block;
+      font-size: 1.3rem;
+      color: var(--ink);
+    }
+
+    .score span {
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: var(--ink-soft);
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .preview {
+      background: linear-gradient(180deg, rgba(18, 50, 74, 0.96), rgba(12, 35, 51, 0.94));
+      color: #edf4f7;
+      border-radius: 28px;
+      padding: 22px;
+      overflow: hidden;
+    }
+
+    .preview h3,
+    .preview p {
+      color: inherit;
+    }
+
+    pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-family: "SFMono-Regular", Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+    }
+
+    .note {
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-left: 3px solid var(--warm);
+      background: rgba(188, 106, 60, 0.08);
+      border-radius: 0 14px 14px 0;
+      color: var(--ink);
+    }
+
+    @media (max-width: 1080px) {
+      .shell,
+      .grid,
+      .field-row,
+      .score-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+      }
+
+      .hero {
+        flex-direction: column;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="eyebrow">OpenAI Skill Architect</div>
+      <h1>Interview first.<br>Structure second.</h1>
+      <p class="lede">
+        A stronger replacement for the original phased wizard: this version starts with workflow
+        discovery, scores whether a skill is even warranted, and then turns the answers into a
+        concrete skill architecture and development plan.
+      </p>
+
+      <div class="phase-list">
+        <div class="phase"><strong>1. Discovery</strong><span>Clarify the recurring job, actor, pain, and success condition.</span></div>
+        <div class="phase"><strong>2. Workflow Map</strong><span>Break the job into steps, handoffs, and judgment points.</span></div>
+        <div class="phase"><strong>3. Skill Fit Gate</strong><span>Decide prompt, checklist, skill, or skill plus scripts.</span></div>
+        <div class="phase"><strong>4. Architecture</strong><span>Draft triggers, boundaries, resources, and validation.</span></div>
+        <div class="phase"><strong>5. Build Plan</strong><span>Generate the package outline, backlog, and review checklist.</span></div>
+      </div>
+
+      <div class="kpi">
+        <div class="metric">
+          <small>Suggested Workshop</small>
+          <strong>65 min</strong>
+        </div>
+        <div class="metric">
+          <small>Outputs</small>
+          <strong>5 artifacts</strong>
+        </div>
+      </div>
+    </aside>
+
+    <main class="workspace">
+      <section class="hero">
+        <div>
+          <div class="badge">Interactive skill generation workbench</div>
+          <h2>From workflow interview to build-ready skill plan</h2>
+          <p>
+            The original wizard had a solid phased shape. This version adds the missing rigor:
+            workflow interview prompts, a skill-fit decision layer, scope boundaries, validation gates,
+            and generated outputs that map cleanly to OpenAI/Codex skill architecture.
+          </p>
+        </div>
+        <div class="actions">
+          <button class="secondary" id="sampleButton">Load sample</button>
+          <button class="secondary" id="copyButton">Copy blueprint</button>
+          <button class="primary" id="clearButton">Reset</button>
+        </div>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h3>Discovery Interview</h3>
+          <p>Start with the real job, not the file tree.</p>
+          <div class="field-grid">
+            <div>
+              <label for="skillName">Working skill name</label>
+              <input id="skillName" placeholder="openai-skill-architect">
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="primaryUser">Primary user</label>
+                <input id="primaryUser" placeholder="Ops lead, recruiter, enablement manager">
+              </div>
+              <div>
+                <label for="workflowFrequency">Workflow frequency</label>
+                <input id="workflowFrequency" placeholder="Daily, weekly, 20 times a month">
+              </div>
+            </div>
+            <div>
+              <label for="problemStatement">Problem statement</label>
+              <textarea id="problemStatement" placeholder="What recurring pain or setup burden is this skill meant to remove?"></textarea>
+            </div>
+            <div>
+              <label for="successMetric">Definition of done</label>
+              <textarea id="successMetric" placeholder="What outcome proves the job was done correctly?"></textarea>
+            </div>
+          </div>
+        </article>
+
+        <article class="card">
+          <h3>Workflow Interview</h3>
+          <p>Capture the workflow in the user's actual operating language.</p>
+          <div class="field-grid">
+            <div>
+              <label for="workflowName">Workflow name</label>
+              <input id="workflowName" placeholder="Skill architecture review">
+            </div>
+            <div>
+              <label for="workflowSteps">Workflow steps</label>
+              <textarea id="workflowSteps" placeholder="- Interview the owner&#10;- Map the workflow&#10;- Decide if a skill is warranted&#10;- Draft architecture&#10;- Validate the package"></textarea>
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="inputs">Inputs</label>
+                <textarea id="inputs" placeholder="- Current prompt or draft&#10;- Example requests&#10;- Existing files"></textarea>
+              </div>
+              <div>
+                <label for="outputs">Outputs</label>
+                <textarea id="outputs" placeholder="- SKILL.md&#10;- Validation checklist&#10;- Build backlog"></textarea>
+              </div>
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="judgmentPoints">Judgment-heavy steps</label>
+                <textarea id="judgmentPoints" placeholder="- Choosing scope boundaries&#10;- Deciding script vs instructions"></textarea>
+              </div>
+              <div>
+                <label for="failureModes">Failure modes</label>
+                <textarea id="failureModes" placeholder="- Scope creep&#10;- Mis-triggering on adjacent tasks&#10;- Bloated SKILL.md"></textarea>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="grid">
+        <article class="card">
+          <h3>Skill Fit Gate</h3>
+          <p>Score the workflow before committing to a skill package.</p>
+          <div class="field-grid">
+            <div class="field-row">
+              <div>
+                <label for="deterministicNeed">Deterministic helper need</label>
+                <select id="deterministicNeed">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div>
+                <label for="variabilityLevel">Workflow variability</label>
+                <select id="variabilityLevel">
+                  <option value="stable">Mostly stable</option>
+                  <option value="mixed" selected>Mixed</option>
+                  <option value="variable">Highly variable</option>
+                </select>
+              </div>
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="riskLevel">Risk level</label>
+                <select id="riskLevel">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+              <div>
+                <label for="reuseSurface">Reusable context surface</label>
+                <select id="reuseSurface">
+                  <option value="low">Low</option>
+                  <option value="medium" selected>Medium</option>
+                  <option value="high">High</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="nonGoals">Out of scope</label>
+              <textarea id="nonGoals" placeholder="- Not for generic prompt writing&#10;- Not for unrelated GTM strategy&#10;- Not for publishing-only work"></textarea>
+            </div>
+          </div>
+          <div class="score-grid" id="scoreGrid"></div>
+          <div class="note" id="recommendationBox"></div>
+        </article>
+
+        <article class="card">
+          <h3>Architecture Inputs</h3>
+          <p>Translate the interview into package decisions.</p>
+          <div class="field-grid">
+            <div class="field-row">
+              <div>
+                <label for="triggerExamples">Likely trigger phrases</label>
+                <textarea id="triggerExamples" placeholder="- Turn this workflow into a skill&#10;- Review this SKILL.md&#10;- Build a skill plan for this process"></textarea>
+              </div>
+              <div>
+                <label for="referenceCandidates">Reference candidates</label>
+                <textarea id="referenceCandidates" placeholder="- Architecture rubric&#10;- Domain vocabulary&#10;- Example prompts"></textarea>
+              </div>
+            </div>
+            <div class="field-row">
+              <div>
+                <label for="scriptCandidates">Script candidates</label>
+                <textarea id="scriptCandidates" placeholder="- Validate frontmatter&#10;- Generate blueprint from intake JSON"></textarea>
+              </div>
+              <div>
+                <label for="tools">External tools or systems</label>
+                <textarea id="tools" placeholder="- Local file system&#10;- Optional MCP tool&#10;- No external API required for v1"></textarea>
+              </div>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <section class="preview">
+        <h3>Generated Blueprint</h3>
+        <p id="summaryLine">Fill in the interview and the blueprint will update live.</p>
+        <pre id="blueprintOutput"></pre>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const ids = [
+      "skillName",
+      "primaryUser",
+      "workflowFrequency",
+      "problemStatement",
+      "successMetric",
+      "workflowName",
+      "workflowSteps",
+      "inputs",
+      "outputs",
+      "judgmentPoints",
+      "failureModes",
+      "deterministicNeed",
+      "variabilityLevel",
+      "riskLevel",
+      "reuseSurface",
+      "nonGoals",
+      "triggerExamples",
+      "referenceCandidates",
+      "scriptCandidates",
+      "tools"
+    ];
+
+    const sample = {
+      skillName: "openai-skill-architect",
+      primaryUser: "AI builder or operations lead",
+      workflowFrequency: "Weekly",
+      problemStatement: "Teams have workflow ideas and rough prompts, but they do not have a disciplined way to decide whether something should become a skill, how to scope it, or how to validate it.",
+      successMetric: "The user leaves with a bounded skill concept, a clear architecture plan, explicit non-goals, and a validation checklist.",
+      workflowName: "Skill architecture intake and hardening",
+      workflowSteps: "- Interview the workflow owner\n- Map the workflow and handoffs\n- Score whether a skill is warranted\n- Draft trigger and non-trigger language\n- Design references, scripts, and assets\n- Produce a development and validation plan",
+      inputs: "- Existing prompt or rough idea\n- Current workflow notes\n- Example user requests",
+      outputs: "- Skill blueprint\n- Draft SKILL.md structure\n- Build backlog\n- Validation checklist",
+      judgmentPoints: "- Where to split one skill into two\n- What belongs in scripts vs instructions\n- Which edge cases belong in v1",
+      failureModes: "- Scope creep\n- Trigger ambiguity\n- Bloated SKILL.md\n- Scripts without clear justification",
+      deterministicNeed: "medium",
+      variabilityLevel: "mixed",
+      riskLevel: "medium",
+      reuseSurface: "high",
+      nonGoals: "- Not for general product strategy\n- Not for one-off brainstorming prompts\n- Not for publishing-only marketplace copy",
+      triggerExamples: "- Review this skill and make it rigorous\n- Turn this workflow into a skill\n- Help me architect this Codex skill",
+      referenceCandidates: "- OpenAI rigor rubric\n- Workflow interview guide\n- Domain-specific examples",
+      scriptCandidates: "- Validate skill package\n- Generate blueprint from interview JSON",
+      tools: "- Local workspace files\n- Optional validation script"
+    };
+
+    const scoreGrid = document.getElementById("scoreGrid");
+    const recommendationBox = document.getElementById("recommendationBox");
+    const blueprintOutput = document.getElementById("blueprintOutput");
+    const summaryLine = document.getElementById("summaryLine");
+    const storageKey = "openai-skill-architect-wizard";
+
+    function lines(value) {
+      return value
+        .split("\n")
+        .map(line => line.replace(/^-+\s*/, "").trim())
+        .filter(Boolean);
+    }
+
+    function getData() {
+      const data = {};
+      ids.forEach(id => {
+        data[id] = document.getElementById(id).value;
+      });
+      return data;
+    }
+
+    function score(data) {
+      const stepCount = lines(data.workflowSteps).length;
+      const recurrence = /daily|weekly|multiple|month|recurring|frequent/i.test(data.workflowFrequency)
+        ? 4
+        : data.workflowFrequency.trim()
+          ? 3
+          : 2;
+      const scope = stepCount >= 3 && stepCount <= 8 ? 5 : stepCount > 8 ? 2 : 3;
+      const reuse = data.reuseSurface === "high" ? 5 : data.reuseSurface === "medium" ? 3 : 2;
+      const determinism = data.deterministicNeed === "high" ? 5 : data.deterministicNeed === "medium" ? 3 : 2;
+      const risk = data.riskLevel === "high" ? 5 : data.riskLevel === "medium" ? 3 : 2;
+      return { recurrence, scope, reuse, determinism, risk, stepCount };
+    }
+
+    function recommendation(scores, data) {
+      if (scores.recurrence <= 2 && scores.stepCount <= 2) {
+        return "Use a prompt or checklist first. The workflow is not yet strong enough to justify a full skill.";
+      }
+      if (scores.scope <= 2) {
+        return "Narrow the workflow before building. Right now the job definition is too broad for a high-rigor skill.";
+      }
+      if (scores.determinism >= 5) {
+        return "Recommended pattern: skill plus scripts. Keep the core instructions lean and move deterministic checks into helper scripts.";
+      }
+      if (scores.reuse >= 5) {
+        return "Recommended pattern: skill. The workflow is recurring and has enough reusable context to justify a dedicated package.";
+      }
+      return "Recommended pattern: skill, but tighten the inputs, outputs, and non-goals before writing the final SKILL.md.";
+    }
+
+    function renderScores(scores) {
+      const cards = [
+        ["Recurrence", scores.recurrence],
+        ["Scope", scores.scope],
+        ["Reuse", scores.reuse],
+        ["Determinism", scores.determinism],
+        ["Risk", scores.risk]
+      ];
+      scoreGrid.innerHTML = cards.map(([label, value]) => `
+        <div class="score">
+          <span>${label}</span>
+          <strong>${value}/5</strong>
+        </div>
+      `).join("");
+    }
+
+    function buildBlueprint(data, scores, rec) {
+      const triggers = lines(data.triggerExamples);
+      const nonGoals = lines(data.nonGoals);
+      const refs = lines(data.referenceCandidates);
+      const scripts = lines(data.scriptCandidates);
+      const stepLines = lines(data.workflowSteps);
+
+      const workflowTable = stepLines.length
+        ? stepLines.map((step, index) => `| ${index + 1} | ${step} |`).join("\n")
+        : "| 1 | Add workflow steps |";
+
+      return `# Skill Blueprint: ${data.skillName || "unnamed-skill"}
+
+## Executive Summary
+- Primary user: ${data.primaryUser || "Unspecified"}
+- Workflow: ${data.workflowName || "Unspecified"}
+- Recommendation: ${rec}
+
+## Problem
+${data.problemStatement || "Add the recurring pain this skill should solve."}
+
+## Definition of Done
+${data.successMetric || "Add what success looks like."}
+
+## Workflow Map
+| Step | Action |
+|---|---|
+${workflowTable}
+
+## Trigger Surface
+${triggers.length ? triggers.map(item => `- ${item}`).join("\n") : "- Add trigger phrases"}
+
+## Explicit Non-Goals
+${nonGoals.length ? nonGoals.map(item => `- ${item}`).join("\n") : "- Add out-of-scope cases"}
+
+## Resource Plan
+### references/
+${refs.length ? refs.map(item => `- ${item}`).join("\n") : "- Add reference candidates"}
+
+### scripts/
+${scripts.length ? scripts.map(item => `- ${item}`).join("\n") : "- Add script candidates only if justified"}
+
+## Rigor Scores
+- Recurrence: ${scores.recurrence}/5
+- Scope: ${scores.scope}/5
+- Reuse: ${scores.reuse}/5
+- Determinism: ${scores.determinism}/5
+- Risk: ${scores.risk}/5
+
+## Build Plan
+1. Run the workflow interview to close missing gaps.
+2. Draft precise `description` language with positive and negative triggers.
+3. Split deep detail into references instead of bloating `SKILL.md`.
+4. Add scripts only for deterministic or safety-sensitive helpers.
+5. Validate with positive and negative smoke tests.`;
+    }
+
+    function persist(data) {
+      localStorage.setItem(storageKey, JSON.stringify(data));
+    }
+
+    function load(data) {
+      ids.forEach(id => {
+        document.getElementById(id).value = data[id] || "";
+      });
+      render();
+    }
+
+    function render() {
+      const data = getData();
+      persist(data);
+      const scores = score(data);
+      const rec = recommendation(scores, data);
+      renderScores(scores);
+      recommendationBox.textContent = rec;
+      const blueprint = buildBlueprint(data, scores, rec);
+      blueprintOutput.textContent = blueprint;
+      summaryLine.textContent = `${data.skillName || "This skill"} is currently tracking as ${rec.toLowerCase()}`;
+    }
+
+    ids.forEach(id => {
+      document.getElementById(id).addEventListener("input", render);
+      document.getElementById(id).addEventListener("change", render);
+    });
+
+    document.getElementById("sampleButton").addEventListener("click", () => load(sample));
+    document.getElementById("clearButton").addEventListener("click", () => {
+      localStorage.removeItem(storageKey);
+      load({});
+    });
+    document.getElementById("copyButton").addEventListener("click", async () => {
+      await navigator.clipboard.writeText(blueprintOutput.textContent);
+      recommendationBox.textContent = "Blueprint copied. Keep refining the interview until the scope and non-goals feel tight.";
+    });
+
+    const stored = localStorage.getItem(storageKey);
+    if (stored) {
+      try {
+        load(JSON.parse(stored));
+      } catch {
+        load(sample);
+      }
+    } else {
+      load(sample);
+    }
+  </script>
+</body>
+</html>

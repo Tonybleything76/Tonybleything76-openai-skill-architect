@@ -1,0 +1,7 @@
+interface:
+  display_name: "OpenAI Skill Architect"
+  short_description: "Design and harden skills with workflow interviews and validation"
+  default_prompt: "Use $openai-skill-architect to turn this workflow or draft into a high-rigor skill plan."
+  brand_color: "#12324A"
+policy:
+  allow_implicit_invocation: true

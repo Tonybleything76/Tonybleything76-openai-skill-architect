@@ -1,0 +1,42 @@
+{
+  "skill_name": "openai-skill-architect",
+  "problem_statement": "Teams need a rigorous way to turn workflows into skills without overscoping or skipping validation.",
+  "primary_user": "AI builder",
+  "workflow_name": "Skill architecture planning",
+  "workflow_frequency": "Weekly",
+  "workflow_steps": [
+    "Interview the workflow owner",
+    "Map the workflow",
+    "Decide if a skill is the right abstraction",
+    "Draft the architecture",
+    "Validate the package"
+  ],
+  "trigger_examples": [
+    "Review this skill and improve it",
+    "Turn this workflow into a skill"
+  ],
+  "non_goals": [
+    "Generic brainstorming",
+    "Publishing-only support"
+  ],
+  "reference_candidates": [
+    "Rigor rubric",
+    "Interview guide"
+  ],
+  "script_candidates": [
+    "Validate package",
+    "Generate blueprint"
+  ],
+  "tools": [
+    "Local files"
+  ],
+  "outputs": [
+    "Skill blueprint",
+    "Development plan"
+  ],
+  "risks": [
+    "Scope creep",
+    "Mis-triggering on adjacent requests"
+  ],
+  "deterministic_need": "medium"
+}

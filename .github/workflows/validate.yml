@@ -1,0 +1,28 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Validate skill package
+        run: |
+          python3 skills/openai-skill-architect/scripts/validate_skill_package.py skills/openai-skill-architect
+
+      - name: Smoke test blueprint generation
+        run: |
+          python3 skills/openai-skill-architect/scripts/generate_skill_blueprint.py \
+            --input skills/openai-skill-architect/assets/sample-intake.json \
+            --output /tmp/openai-skill-architect-blueprint.md
